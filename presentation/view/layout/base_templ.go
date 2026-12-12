@@ -55,7 +55,7 @@ func Base(title string, controllers []string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</head><body><header class=\"site-header\"><a href=\"/\" class=\"brand\">Playground for Go <span class=\"brand-sub\">with go-linux</span></a></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</head><body><header class=\"site-header\"><a href=\"/\" class=\"brand\">Playground for Go</a></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

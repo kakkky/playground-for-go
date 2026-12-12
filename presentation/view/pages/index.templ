@@ -15,7 +15,7 @@ type IndexViewModel struct {
 }
 
 templ Index(vm IndexViewModel) {
-	@layout.Base("Playground for Go with go-linux", []string{js.PlaygroundController.Path}) {
+	@layout.Base("Playground for Go", []string{js.PlaygroundController.Path}) {
 		<form
 			class="playground"
 			action="/run"
@@ -24,7 +24,7 @@ templ Index(vm IndexViewModel) {
 			data-action="turbo:submit-start->playground#waiting"
 		>
 			<div class="playground-header">
-				<h1>Playground for Go <span class="subtitle">with go-linux</span></h1>
+				<h1>Playground for Go</h1>
 				<div class="controls">
 					if vm.GoVersion != "" {
 						<span class="version" title="The Go toolchain that builds your program">{ vm.GoVersion }</span>

@@ -33,7 +33,7 @@ func TestGetIndexHandler(t *testing.T) {
 			wantHeader: map[string]string{"Content-Type": "text/html; charset=utf-8"},
 			wantBody: []string{
 				"<html",
-				"Playground for Go with go-linux",
+				"<title>Playground for Go</title>",
 				`<span class="version"`,
 				"Go 1.27.1",
 				`action="/run"`,
