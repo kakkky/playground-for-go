@@ -26,7 +26,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	goCompiler := compiler.NewGoCompiler(cfg.GoBin)
+	goBin, err := resolveGoBin(cfg.GoBin)
+	if err != nil {
+		slog.ErrorContext(ctx, "failed to prepare go toolchain", "error", err)
+		os.Exit(1)
+	}
+	goCompiler := compiler.NewGoCompiler(goBin)
 	goLinuxSandbox := sandbox.NewGoLinuxSandbox(sandbox.GoLinuxSandboxConfig{
 		ExecTimeout:    5 * time.Second,
 		MaxOutputBytes: 1 << 20,
