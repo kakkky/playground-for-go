@@ -67,9 +67,11 @@ func main() { if _, err := net.Dial("tcp", "1.1.1.1:80"); err != nil { os.Exit(9
 			want: domain.RunResult{ExitCode: 9},
 		},
 		{
-			name: "error: endless program hits the timeout",
+			name: "error: endless program hits the timeout and keeps the output written until then",
 			code: `package main
-func main() { for {} }`,
+import "fmt"
+func main() { fmt.Println("before"); for {} }`,
+			want:    domain.RunResult{Stdout: "before\n"},
 			wantErr: domain.ErrRunTimeout,
 		},
 		{
@@ -88,9 +90,9 @@ func main() { for { fmt.Println("spam spam spam spam") } }`,
 			got, err := sandbox.NewGoLinuxSandbox(cfg).Run(t.Context(), exe)
 			if tt.wantErr != nil {
 				assert.ErrorIs(t, err, tt.wantErr)
-				return
+			} else {
+				require.NoError(t, err)
 			}
-			require.NoError(t, err)
 			assert.Equal(t, tt.want, got)
 		})
 	}

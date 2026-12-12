@@ -82,13 +82,16 @@ func TestPostRunHandler(t *testing.T) {
 			wantBody: []string{"source is too large"},
 		},
 		{
-			name: "error: shows timeout",
+			name: "error: shows timeout before the output written until then",
 			code: code,
 			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
 				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
-				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, domain.ErrRunTimeout)
+				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{Stdout: "30 832040\n"}, domain.ErrRunTimeout)
 			},
-			wantBody: []string{"timeout running program"},
+			wantBody: []string{
+				"<span class=\"stderr\">timeout running program\n</span><span class=\"stdout\">30 832040\n</span>",
+				"Program exited.",
+			},
 		},
 		{
 			name: "error: shows output limit",

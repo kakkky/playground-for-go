@@ -75,6 +75,16 @@ func TestRunUsecase_Exec(t *testing.T) {
 			wantErr: errSandbox,
 		},
 		{
+			name:  "error: timeout returns the output written until then",
+			input: RunUsecaseInput{Code: code},
+			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
+				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
+				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{Stdout: "partial\n"}, domain.ErrRunTimeout)
+			},
+			want:    RunUsecaseOutput{Stdout: "partial\n"},
+			wantErr: domain.ErrRunTimeout,
+		},
+		{
 			name:  "error: canceled request stops the run",
 			ctx:   canceled,
 			input: RunUsecaseInput{Code: code},
@@ -112,9 +122,9 @@ func TestRunUsecase_Exec(t *testing.T) {
 			got, err := NewUseCase(c, s).NewRunUsecase().Exec(ctx, tt.input)
 			if tt.wantErr != nil {
 				assert.ErrorIs(t, err, tt.wantErr)
-				return
+			} else {
+				require.NoError(t, err)
 			}
-			require.NoError(t, err)
 			assert.Equal(t, tt.want, got)
 		})
 	}

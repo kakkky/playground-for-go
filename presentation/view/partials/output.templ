@@ -5,6 +5,7 @@ import "github.com/kakkky/hotwire-go/turbo"
 const OutputID = "output"
 
 type OutputViewModel struct {
+	Notice string
 	Stdout string
 	Stderr string
 	Status string
@@ -12,7 +13,7 @@ type OutputViewModel struct {
 
 // No whitespace between the spans: templ would emit it as a space, which <pre> renders
 templ Output(vm OutputViewModel) {
-	<pre class="output-body"><span class="stdout">{ vm.Stdout }</span><span class="stderr">{ vm.Stderr }</span><span class="system">{ vm.Status }</span></pre>
+	<pre class="output-body"><span class="stderr">{ vm.Notice }</span><span class="stdout">{ vm.Stdout }</span><span class="stderr">{ vm.Stderr }</span><span class="system">{ vm.Status }</span></pre>
 }
 
 templ OutputStreamUpdate(vm OutputViewModel) {

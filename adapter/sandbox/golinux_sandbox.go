@@ -63,8 +63,8 @@ func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain
 	case errors.Is(err, linux.ErrOutputLimit):
 		return domain.RunResult{}, domain.ErrOutputLimit
 	case errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil:
-		// The caller's ctx is still alive, so it was cut off by Limits.ExecTimeout
-		return domain.RunResult{}, domain.ErrRunTimeout
+		// The caller's ctx is still alive, so it was cut off by Limits.ExecTimeout; keep the output written before the cutoff as the official Go Playground does
+		return domain.RunResult{Stdout: res.Stdout, Stderr: res.Stderr}, domain.ErrRunTimeout
 	case err != nil:
 		return domain.RunResult{}, err
 	}
