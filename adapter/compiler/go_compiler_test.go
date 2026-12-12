@@ -33,6 +33,7 @@ func TestGoCompiler_Compile(t *testing.T) {
 		code           string
 		wantCompileErr []string
 		wantErr        error
+		linuxOnly      bool
 		timeout        time.Duration
 	}{
 		{
@@ -76,10 +77,21 @@ func TestGoCompiler_Compile(t *testing.T) {
 			code:    fmt.Sprintf("package main\n\nvar a = [%d]byte{1}\n\nfunc main() { println(a[0]) }\n", domain.MaxExecutableBytes),
 			wantErr: domain.ErrExecutableTooLarge,
 		},
+		{
+			name:           "error: build exceeding the memory cap fails before linking it whole",
+			goBin:          "go",
+			code:           "package main\n\nvar a = [1 << 30]byte{1}\n\nfunc main() { println(a[0]) }\n",
+			wantCompileErr: []string{"cannot allocate memory"},
+			// The cap is only applied on linux, where the server runs
+			linuxOnly: true,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
+			if tt.linuxOnly && runtime.GOOS != "linux" {
+				t.Skip("the memory cap is linux only")
+			}
 			src, err := domain.NewSource(tt.code)
 			require.NoError(t, err)
 
