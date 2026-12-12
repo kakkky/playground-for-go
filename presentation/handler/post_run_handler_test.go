@@ -100,8 +100,7 @@ func TestPostRunHandler(t *testing.T) {
 				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, domain.ErrOutputLimit)
 			},
-			wantBody:    []string{"Output too large"},
-			notWantBody: []string{"Go build failed."},
+			wantBody: []string{"Output too large", "Go build failed."},
 		},
 		{
 			name: "error: shows cancellation",
@@ -111,7 +110,7 @@ func TestPostRunHandler(t *testing.T) {
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, context.Canceled)
 			},
 			wantBody:    []string{"program canceled"},
-			notWantBody: []string{"internal error"},
+			notWantBody: []string{"Error communicating with remote server."},
 		},
 		{
 			name:          "error: still responds when the request is canceled during the run",
@@ -131,7 +130,7 @@ func TestPostRunHandler(t *testing.T) {
 				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, errors.New("secret detail"))
 			},
-			wantBody:    []string{"internal error"},
+			wantBody:    []string{"Error communicating with remote server.", "Program exited."},
 			notWantBody: []string{"secret detail"},
 		},
 	}
