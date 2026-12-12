@@ -26,7 +26,7 @@ func About(goVersion string) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"about\"><h2>About the Playground</h2><p>Playground for Go with go-linux is a web service that receives a Go program, compiles it, and runs it on a real Linux kernel, then returns the output. The kernel is not on another machine: it lives inside the server process itself, as a Go library called <a href=\"https://github.com/goccy/go-linux\" target=\"_blank\" rel=\"noopener\">go-linux</a>.</p><h3>How it works</h3><pre class=\"about-diagram\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"about\"><h2>About the Playground</h2><p>Playground for Go is a web service that receives a Go program, compiles it, and runs it on a real Linux kernel, then returns the output. The kernel is not on another machine: it lives inside the server process itself, as a Go library called <a href=\"https://github.com/goccy/go-linux\" target=\"_blank\" rel=\"noopener\">go-linux</a>.</p><h3>How it works</h3><pre class=\"about-diagram\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

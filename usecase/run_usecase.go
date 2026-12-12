@@ -6,7 +6,7 @@ import (
 
 	"github.com/kakkky/scope"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
+	"github.com/kakkky/playground-for-go/domain"
 )
 
 const runTimeout = 30 * time.Second

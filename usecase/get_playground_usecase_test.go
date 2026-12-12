@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
-	"github.com/kakkky/playground-for-go-with-golinux/pkg/testhelper/mock"
+	"github.com/kakkky/playground-for-go/pkg/testhelper/mock"
 )
 
 func TestGetPlaygroundUsecase_Exec(t *testing.T) {

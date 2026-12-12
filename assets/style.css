@@ -54,14 +54,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
-}
-
-.playground-header h1 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 400;
 }
 
 .controls {
@@ -185,15 +179,6 @@ body {
   .site-header { padding: 0 16px; }
   .playground { padding: 12px 16px 16px; }
 }
-
-.site-header .brand-sub,
-.playground-header .subtitle {
-  color: var(--muted);
-  font-weight: 400;
-  font-style: normal;
-}
-
-.site-header .brand-sub { font-size: 15px; }
 
 .version {
   align-self: center;

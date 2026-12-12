@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
-	"github.com/kakkky/playground-for-go-with-golinux/pkg/testhelper/mock"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/handler"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/domain"
+	"github.com/kakkky/playground-for-go/pkg/testhelper/mock"
+	"github.com/kakkky/playground-for-go/presentation/handler"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 func newFormRequest(target, code string) *http.Request {

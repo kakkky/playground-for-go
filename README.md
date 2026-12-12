@@ -1,4 +1,4 @@
-# Playground for Go with go-linux
+# Playground for Go
 
 A web playground that compiles a Go program and runs it on a real Linux kernel embedded in the server process with [go-linux](https://github.com/goccy/go-linux).
 

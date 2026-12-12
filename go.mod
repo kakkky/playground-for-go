@@ -1,4 +1,4 @@
-module github.com/kakkky/playground-for-go-with-golinux
+module github.com/kakkky/playground-for-go
 
 go 1.27.1
 

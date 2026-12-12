@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/handler"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/presentation/handler"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 func TestPostFormatHandler(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 
 	"github.com/kakkky/hotwire-go/turbo"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/domain"
+	"github.com/kakkky/playground-for-go/presentation/view/partials"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 // Form URL encoding can inflate the body up to 3x, so allow more headroom than the source limit

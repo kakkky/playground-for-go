@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/pages"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/presentation/view/pages"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 const defaultCode = `// This program runs on a real Linux kernel, not in your browser.

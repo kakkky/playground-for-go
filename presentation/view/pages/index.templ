@@ -3,9 +3,9 @@ package pages
 import (
 	"github.com/kakkky/hotwire-go/turbo"
 
-	"github.com/kakkky/playground-for-go-with-golinux/assets/js"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/layout"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
+	"github.com/kakkky/playground-for-go/assets/js"
+	"github.com/kakkky/playground-for-go/presentation/view/layout"
+	"github.com/kakkky/playground-for-go/presentation/view/partials"
 )
 
 type IndexViewModel struct {
@@ -15,7 +15,7 @@ type IndexViewModel struct {
 }
 
 templ Index(vm IndexViewModel) {
-	@layout.Base("Playground for Go with go-linux", []string{js.PlaygroundController.Path}) {
+	@layout.Base("Playground for Go", []string{js.PlaygroundController.Path}) {
 		<form
 			class="playground"
 			action="/run"
@@ -24,7 +24,6 @@ templ Index(vm IndexViewModel) {
 			data-action="turbo:submit-start->playground#waiting"
 		>
 			<div class="playground-header">
-				<h1>Playground for Go <span class="subtitle">with go-linux</span></h1>
 				<div class="controls">
 					if vm.GoVersion != "" {
 						<span class="version" title="The Go toolchain that builds your program">{ vm.GoVersion }</span>

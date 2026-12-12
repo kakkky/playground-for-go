@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
 
-	"github.com/kakkky/playground-for-go-with-golinux/pkg/testhelper/mock"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/handler"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/pkg/testhelper/mock"
+	"github.com/kakkky/playground-for-go/presentation/handler"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 func TestGetIndexHandler(t *testing.T) {
@@ -33,7 +33,7 @@ func TestGetIndexHandler(t *testing.T) {
 			wantHeader: map[string]string{"Content-Type": "text/html; charset=utf-8"},
 			wantBody: []string{
 				"<html",
-				"Playground for Go with go-linux",
+				"<title>Playground for Go</title>",
 				`<span class="version"`,
 				"Go 1.27.1",
 				`action="/run"`,
