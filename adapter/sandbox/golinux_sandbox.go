@@ -14,8 +14,11 @@ import (
 )
 
 const (
-	guestDir     = "/tmp"
-	guestExePath = guestDir + "/prog"
+	guestExePath = "/tmp/prog"
+	guestUser    = "nobody"
+	// The base system only knows root, so add the unprivileged account the program runs as
+	guestPasswd = "root:x:0:0:root:/root:/bin/sh\nnobody:x:65534:65534:nobody:/tmp:/bin/false\n"
+	guestGroup  = "root:x:0:\ntty:x:5:\nnogroup:x:65534:\n"
 )
 
 type GoLinuxSandboxConfig struct {
@@ -35,7 +38,9 @@ func NewGoLinuxSandbox(cfg GoLinuxSandboxConfig) *GoLinuxSandbox {
 func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain.RunResult, error) {
 	// Network / Mounts / Programs stay at their zero values: the guest can reach neither host files nor the network
 	// CPU.JIT also stays at its zero value (off): when on, guest code is translated to host machine code and executed directly in this process, so a single bug in the JIT compiler or its verification breaks the sandbox
+	// Run as an unprivileged user: as root, a single reboot(2) or write to /proc/sysrq-trigger stops the guest kernel, and every privileged syscall widens the attack surface on go-linux
 	vm, err := linux.New(linux.Config{
+		Process: linux.ProcessConfig{User: guestUser},
 		Limits: linux.Limits{
 			MemoryBytes:        s.cfg.MemoryBytes,
 			ExecTimeout:        s.cfg.ExecTimeout,
@@ -51,11 +56,15 @@ func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain
 		}
 	}()
 
-	archive, err := tarExecutable(exe)
+	archive, err := tarFiles([]guestFile{
+		{path: "etc/passwd", mode: 0o644, data: []byte(guestPasswd)},
+		{path: "etc/group", mode: 0o644, data: []byte(guestGroup)},
+		{path: guestExePath[1:], mode: 0o755, data: exe},
+	})
 	if err != nil {
 		return domain.RunResult{}, err
 	}
-	if err := vm.CopyTo(ctx, guestDir, archive); err != nil {
+	if err := vm.CopyTo(ctx, "/", archive); err != nil {
 		return domain.RunResult{}, err
 	}
 	res, err := vm.Exec(ctx, guestExePath)
@@ -71,14 +80,22 @@ func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain
 	return domain.RunResult{Stdout: res.Stdout, Stderr: res.Stderr, ExitCode: res.ExitCode}, nil
 }
 
-func tarExecutable(exe domain.Executable) (*bytes.Buffer, error) {
+type guestFile struct {
+	path string
+	mode int64
+	data []byte
+}
+
+func tarFiles(files []guestFile) (*bytes.Buffer, error) {
 	var buf bytes.Buffer
 	tw := tar.NewWriter(&buf)
-	if err := tw.WriteHeader(&tar.Header{Name: "prog", Mode: 0o755, Size: int64(len(exe))}); err != nil {
-		return nil, err
-	}
-	if _, err := tw.Write(exe); err != nil {
-		return nil, err
+	for _, f := range files {
+		if err := tw.WriteHeader(&tar.Header{Name: f.path, Mode: f.mode, Size: int64(len(f.data))}); err != nil {
+			return nil, err
+		}
+		if _, err := tw.Write(f.data); err != nil {
+			return nil, err
+		}
 	}
 	if err := tw.Close(); err != nil {
 		return nil, err
