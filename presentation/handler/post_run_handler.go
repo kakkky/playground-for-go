@@ -38,6 +38,8 @@ func (h *PostRunHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 		vm = partials.OutputViewModel{Stdout: out.Stdout, Stderr: out.Stderr, Status: exitStatus(out.ExitCode)}
 	case errors.Is(err, domain.ErrRunTimeout):
 		vm = timeoutOutput(out)
+	case errors.Is(err, domain.ErrMachineStopped):
+		vm = machineStoppedOutput(out)
 	default:
 		vm = outputFromError(ctx, err)
 	}

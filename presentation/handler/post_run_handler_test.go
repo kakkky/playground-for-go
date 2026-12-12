@@ -94,6 +94,16 @@ func TestPostRunHandler(t *testing.T) {
 			},
 		},
 		{
+			name: "error: shows the output written before the machine stopped",
+			code: code,
+			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
+				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
+				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{Stdout: "before\n"}, domain.ErrMachineStopped)
+			},
+			wantBody:    []string{`<span class="stdout">before` + "\n</span>", "Program exited: the machine stopped."},
+			notWantBody: []string{"Error communicating with remote server."},
+		},
+		{
 			name: "error: shows output limit",
 			code: code,
 			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {

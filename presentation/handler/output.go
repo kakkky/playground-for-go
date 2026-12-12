@@ -43,6 +43,10 @@ func timeoutOutput(out usecase.RunUsecaseOutput) partials.OutputViewModel {
 	return partials.OutputViewModel{Notice: "timeout running program\n", Stdout: out.Stdout, Stderr: out.Stderr, Status: exitStatus(out.ExitCode)}
 }
 
+func machineStoppedOutput(out usecase.RunUsecaseOutput) partials.OutputViewModel {
+	return partials.OutputViewModel{Stdout: out.Stdout, Stderr: out.Stderr, Status: "\nProgram exited: the machine stopped."}
+}
+
 func exitStatus(code int) string {
 	if code == 0 {
 		return "\nProgram exited."

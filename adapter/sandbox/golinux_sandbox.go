@@ -74,6 +74,10 @@ func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain
 	case errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil:
 		// The caller's ctx is still alive, so it was cut off by Limits.ExecTimeout; keep the output written before the cutoff as the official Go Playground does
 		return domain.RunResult{Stdout: res.Stdout, Stderr: res.Stderr}, domain.ErrRunTimeout
+	case errors.Is(err, linux.ErrStopped):
+		// Even unprivileged, a kernel bug may still bring the guest down; worth noticing, though it's no server failure
+		slog.WarnContext(ctx, "guest machine stopped", "error", err)
+		return domain.RunResult{Stdout: res.Stdout, Stderr: res.Stderr}, domain.ErrMachineStopped
 	case err != nil:
 		return domain.RunResult{}, err
 	}
