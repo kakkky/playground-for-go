@@ -8,7 +8,6 @@
   },
   "functions": {
     "cmd/server/main.go": {
-      "architecture": "arm64",
       "maxDuration": 35,
       "includeFiles": "toolchain/**"
     }

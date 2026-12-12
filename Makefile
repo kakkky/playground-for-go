@@ -12,6 +12,6 @@ test:
 run:
 	go run ./cmd/server
 
-# Try Vercel's buildCommand locally (outputs the linux/arm64 server to bin/server and the toolchain to toolchain/)
+# Try Vercel's buildCommand locally (outputs the linux/amd64 server to bin/server and the toolchain to toolchain/)
 vercel.build:
 	./script/build-vercel.sh
