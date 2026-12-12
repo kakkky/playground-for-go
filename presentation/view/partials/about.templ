@@ -22,7 +22,7 @@ Browser ◀── stdout / stderr ── 3. throw the machine away` }
 		</pre>
 		<ol>
 			<li>The server builds your program with { versionOrUnknown(goVersion) }, targeting linux/arm64. The build cannot reach the network, so only the standard library is available.</li>
-			<li>On every run, go-linux boots a brand-new Linux machine in a few milliseconds, copies the binary in, and runs it. The guest processor is emulated arm64.</li>
+			<li>On every run, go-linux boots a brand-new Linux machine in tens of milliseconds, copies the binary in, and runs it. The guest processor is emulated arm64.</li>
 			<li>The output is sent back and the machine is discarded. Nothing is kept between runs.</li>
 		</ol>
 		<h3>How it differs</h3>
@@ -42,7 +42,7 @@ Browser ◀── stdout / stderr ── 3. throw the machine away` }
 			<li>The machine has 256 MiB of memory.</li>
 			<li>Only BusyBox commands (<code>sh</code>, <code>ls</code>, <code>cat</code>, …) are available to <code>os/exec</code>.</li>
 			<li>CPU-heavy programs run many times slower than on the host.</li>
-			<li>This is an experiment. go-linux is new and has not been audited.</li>
+			<li>This is an experiment. go-linux is young (v0.1).</li>
 		</ul>
 		<p class="about-note">This site is not affiliated with the Go project or Google.</p>
 	</article>
