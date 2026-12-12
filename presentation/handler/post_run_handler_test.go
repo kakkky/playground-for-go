@@ -97,7 +97,8 @@ func TestPostRunHandler(t *testing.T) {
 				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, domain.ErrOutputLimit)
 			},
-			wantBody: []string{"program output too large"},
+			wantBody:    []string{"Output too large"},
+			notWantBody: []string{"Go build failed."},
 		},
 		{
 			name: "error: shows cancellation",

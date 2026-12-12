@@ -26,7 +26,7 @@ func outputFromError(ctx context.Context, err error) partials.OutputViewModel {
 	case errors.Is(err, domain.ErrRunTimeout), errors.Is(err, context.DeadlineExceeded):
 		return partials.OutputViewModel{Stderr: "timeout running program"}
 	case errors.Is(err, domain.ErrOutputLimit):
-		return partials.OutputViewModel{Stderr: "program output too large"}
+		return partials.OutputViewModel{Stderr: "Output too large"}
 	case errors.Is(err, context.Canceled):
 		// It was merely cut off by server shutdown or request cancellation, so don't log it as a failure
 		return partials.OutputViewModel{Stderr: "program canceled"}
