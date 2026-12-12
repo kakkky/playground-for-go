@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/kakkky/hotwire-go/turbo"
@@ -25,14 +26,19 @@ func NewPostRunHandler(runUsecase *usecase.RunUsecase) *PostRunHandler {
 func (h *PostRunHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	var vm partials.OutputViewModel
+	var out usecase.RunUsecaseOutput
 	code, err := parseCode(rw, r)
 	if err == nil {
-		var out usecase.RunUsecaseOutput
 		out, err = h.runUsecase.Exec(ctx, usecase.RunUsecaseInput{Code: code})
-		vm = partials.OutputViewModel{Stdout: out.Stdout, Stderr: out.Stderr, Status: exitStatus(out.ExitCode)}
 	}
-	if err != nil {
+
+	var vm partials.OutputViewModel
+	switch {
+	case err == nil:
+		vm = partials.OutputViewModel{Stdout: out.Stdout, Stderr: out.Stderr, Status: exitStatus(out.ExitCode)}
+	case errors.Is(err, domain.ErrRunTimeout):
+		vm = timeoutOutput(out)
+	default:
 		vm = outputFromError(ctx, err)
 	}
 

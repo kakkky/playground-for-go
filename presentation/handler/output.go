@@ -8,6 +8,7 @@ import (
 
 	"github.com/kakkky/playground-for-go/domain"
 	"github.com/kakkky/playground-for-go/presentation/view/partials"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 // Runtime messages match the official Go Playground's output
@@ -26,13 +27,18 @@ func outputFromError(ctx context.Context, err error) partials.OutputViewModel {
 	case errors.Is(err, domain.ErrRunTimeout), errors.Is(err, context.DeadlineExceeded):
 		return partials.OutputViewModel{Stderr: "timeout running program"}
 	case errors.Is(err, domain.ErrOutputLimit):
-		return partials.OutputViewModel{Stderr: "program output too large"}
+		return partials.OutputViewModel{Stderr: "Output too large"}
 	case errors.Is(err, context.Canceled):
 		// It was merely cut off by server shutdown or request cancellation, so don't log it as a failure
 		return partials.OutputViewModel{Stderr: "program canceled"}
 	}
 	slog.ErrorContext(ctx, "unexpected error", "error", err)
 	return partials.OutputViewModel{Stderr: "internal error"}
+}
+
+// The official Go Playground prints the timeout first, then the output written before it, then the exit status
+func timeoutOutput(out usecase.RunUsecaseOutput) partials.OutputViewModel {
+	return partials.OutputViewModel{Notice: "timeout running program\n", Stdout: out.Stdout, Stderr: out.Stderr, Status: exitStatus(out.ExitCode)}
 }
 
 func exitStatus(code int) string {

@@ -44,10 +44,8 @@ func (us *RunUsecase) Exec(ctx context.Context, input RunUsecaseInput) (RunUseca
 		})
 		return nil
 	}, scope.WithTimeout(runTimeout))
-	if err != nil {
-		return RunUsecaseOutput{}, err
-	}
-	return future.Wait()
+	out, _ := future.Wait()
+	return out, err
 }
 
 func (us *RunUsecase) compileAndRun(ctx context.Context, src domain.Source) (RunUsecaseOutput, error) {
@@ -56,8 +54,6 @@ func (us *RunUsecase) compileAndRun(ctx context.Context, src domain.Source) (Run
 		return RunUsecaseOutput{}, err
 	}
 	res, err := us.sandbox.Run(ctx, exe)
-	if err != nil {
-		return RunUsecaseOutput{}, err
-	}
-	return RunUsecaseOutput{Stdout: res.Stdout, Stderr: res.Stderr, ExitCode: res.ExitCode}, nil
+	// The sandbox returns partial output along with ErrRunTimeout, so pass it through even on error
+	return RunUsecaseOutput{Stdout: res.Stdout, Stderr: res.Stderr, ExitCode: res.ExitCode}, err
 }
