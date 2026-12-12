@@ -5,7 +5,7 @@ import (
 	"errors"
 )
 
-//go:generate mockgen -source=$GOFILE -destination=../pkg/testhelper/mock/mock_sandbox.go -package=mock
+//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=$GOFILE -destination=../pkg/testhelper/mock/mock_sandbox.go -package=mock
 
 var (
 	ErrRunTimeout  = errors.New("timeout running program")
