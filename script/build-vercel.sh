@@ -34,8 +34,9 @@ find "$GOROOT_OUT/src" \( -name '*_test.go' -o -name testdata \) -prune -exec rm
 
 # Without a prebuilt cache, the first build on every new function instance recompiles the standard library for linux/arm64
 # The env must match what adapter/compiler sets, or the cache entries won't hit
+# Vercel exports GOROOT for the Go selected from go.mod, which would make the bundled go run that version's compile
 if [ "$(uname -s)/$(uname -m)" = Linux/x86_64 ]; then
-	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOCACHE="$WORK/gocache" "$GOROOT_OUT/bin/go" build std
+	GOROOT="$GOROOT_OUT" GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOCACHE="$WORK/gocache" "$GOROOT_OUT/bin/go" build std
 else
 	echo "skipping the prebuilt build cache: the linux/amd64 toolchain can't run on $(uname -s)/$(uname -m)" >&2
 	mkdir -p "$WORK/gocache"
