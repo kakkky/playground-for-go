@@ -104,6 +104,15 @@ func TestPostRunHandler(t *testing.T) {
 			notWantBody: []string{"Error communicating with remote server."},
 		},
 		{
+			name: "error: shows oversized executable as a build failure",
+			code: code,
+			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
+				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(nil, domain.ErrExecutableTooLarge)
+			},
+			wantBody:    []string{"executable is too large (max 32 MiB)", "Go build failed."},
+			notWantBody: []string{"Error communicating with remote server."},
+		},
+		{
 			name: "error: shows output limit",
 			code: code,
 			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {

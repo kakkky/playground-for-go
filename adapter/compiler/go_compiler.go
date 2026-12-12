@@ -74,7 +74,16 @@ func (c *GoCompiler) Compile(ctx context.Context, src domain.Source) (domain.Exe
 		}
 		return nil, err
 	}
-	return os.ReadFile(filepath.Join(dir, "prog"))
+	exePath := filepath.Join(dir, "prog")
+	info, err := os.Stat(exePath)
+	if err != nil {
+		return nil, err
+	}
+	// Check before reading so an oversized binary never gets loaded into memory
+	if info.Size() > domain.MaxExecutableBytes {
+		return nil, domain.ErrExecutableTooLarge
+	}
+	return os.ReadFile(exePath)
 }
 
 // go build, given a file name, heads compile errors with "# command-line-arguments"; the official Go Playground strips it

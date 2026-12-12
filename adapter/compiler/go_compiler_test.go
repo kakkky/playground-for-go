@@ -3,6 +3,7 @@ package compiler_test
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,6 +32,7 @@ func TestGoCompiler_Compile(t *testing.T) {
 		goBin          string
 		code           string
 		wantCompileErr []string
+		wantErr        error
 		timeout        time.Duration
 	}{
 		{
@@ -68,6 +70,12 @@ func TestGoCompiler_Compile(t *testing.T) {
 			code:           "package foo\n\nfunc F() {}\n",
 			wantCompileErr: []string{"package name must be main"},
 		},
+		{
+			name:    "error: oversized executable from initialized data is rejected",
+			goBin:   "go",
+			code:    fmt.Sprintf("package main\n\nvar a = [%d]byte{1}\n\nfunc main() { println(a[0]) }\n", domain.MaxExecutableBytes),
+			wantErr: domain.ErrExecutableTooLarge,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -82,6 +90,10 @@ func TestGoCompiler_Compile(t *testing.T) {
 				defer cancel()
 			}
 			got, err := compiler.NewGoCompiler(tt.goBin).Compile(ctx, src)
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, err, tt.wantErr)
+				return
+			}
 			if tt.wantCompileErr != nil {
 				var ce *domain.CompileError
 				require.ErrorAs(t, err, &ce)

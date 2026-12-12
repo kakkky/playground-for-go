@@ -22,6 +22,8 @@ func outputFromError(ctx context.Context, err error) partials.OutputViewModel {
 		return partials.OutputViewModel{Stderr: formatErr.Message}
 	case errors.Is(err, domain.ErrEmptySource):
 		return partials.OutputViewModel{Status: "Nothing to run."}
+	case errors.Is(err, domain.ErrExecutableTooLarge):
+		return partials.OutputViewModel{Stderr: fmt.Sprintf("executable is too large (max %d MiB)", domain.MaxExecutableBytes>>20), Status: "\nGo build failed."}
 	case errors.Is(err, domain.ErrSourceTooLarge):
 		return partials.OutputViewModel{Stderr: fmt.Sprintf("source is too large (max %d KiB)", domain.MaxSourceBytes>>10)}
 	// The official Go Playground's UI shows every error from the backend as a build failure
