@@ -10,18 +10,9 @@ type OutputViewModel struct {
 	Status string
 }
 
+// No whitespace between the spans: templ would emit it as a space, which <pre> renders
 templ Output(vm OutputViewModel) {
-	<pre class="output-body">
-		if vm.Stdout != "" {
-			<span class="stdout">{ vm.Stdout }</span>
-		}
-		if vm.Stderr != "" {
-			<span class="stderr">{ vm.Stderr }</span>
-		}
-		if vm.Status != "" {
-			<span class="system">{ vm.Status }</span>
-		}
-	</pre>
+	<pre class="output-body"><span class="stdout">{ vm.Stdout }</span><span class="stderr">{ vm.Stderr }</span><span class="system">{ vm.Status }</span></pre>
 }
 
 templ OutputStreamUpdate(vm OutputViewModel) {
