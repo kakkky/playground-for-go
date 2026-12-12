@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "go",
+  "buildCommand": "./script/build-vercel.sh",
+  "functions": {
+    "cmd/server/main.go": {
+      "architecture": "arm64",
+      "maxDuration": 35,
+      "includeFiles": "toolchain/**"
+    }
+  }
+}
