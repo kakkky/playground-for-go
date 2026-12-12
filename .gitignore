@@ -1,3 +1,3 @@
 .vercel/
 bin/
-toolchain/
+cmd/server/toolchain.tar.gz

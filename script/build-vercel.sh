@@ -1,9 +1,8 @@
 #!/bin/sh
-# buildCommand for Vercel's Go preset (ref: vercel.json).
-# Builds the server and prepares the Go toolchain for building user code in toolchain/, which is bundled into the function via includeFiles.
+# buildCommand for Vercel's Go preset (ref: vercel.json, https://vercel.com/docs/functions/runtimes/go).
+# Prepares the Go toolchain for building user code and embeds it into the server, because the preset bundles only the server binary into the function.
 # Vercel's build environment presets GOOS=linux and passes the output path via VERCEL_OUTPUT_FILE.
-# vercel.json can't choose the function architecture, so the server and toolchain target the x86_64 functions run on.
-# User code still targets linux/arm64, which the amd64 toolchain cross-compiles.
+# Functions run on x86_64, so the server and toolchain target linux/amd64; user code still targets linux/arm64, which the toolchain cross-compiles.
 set -eu
 
 GO_TOOLCHAIN_VERSION=go1.27.5
@@ -17,23 +16,23 @@ if [ "$GOARCH" != amd64 ]; then
 	exit 1
 fi
 
-go build -trimpath -ldflags="-s -w" -o "${VERCEL_OUTPUT_FILE:-bin/server}" ./cmd/server
-
-TARBALL="$(mktemp)"
-trap 'rm -f "$TARBALL"' EXIT
-curl -fsSL -o "$TARBALL" "https://go.dev/dl/$GO_TOOLCHAIN_VERSION.linux-amd64.tar.gz"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+curl -fsSL -o "$WORK/go.tar.gz" "https://go.dev/dl/$GO_TOOLCHAIN_VERSION.linux-amd64.tar.gz"
 if command -v sha256sum >/dev/null; then
-	echo "$GO_TOOLCHAIN_SHA256  $TARBALL" | sha256sum -c -
+	echo "$GO_TOOLCHAIN_SHA256  $WORK/go.tar.gz" | sha256sum -c -
 else
-	echo "$GO_TOOLCHAIN_SHA256  $TARBALL" | shasum -a 256 -c -
+	echo "$GO_TOOLCHAIN_SHA256  $WORK/go.tar.gz" | shasum -a 256 -c -
 fi
 
 # Functions are limited to 250 MB uncompressed, so keep only what's needed to build the user's main package for linux/arm64
-rm -rf toolchain
-mkdir -p toolchain
-tar -xzf "$TARBALL" -C toolchain
-GOROOT_OUT=toolchain/go
+tar -xzf "$WORK/go.tar.gz" -C "$WORK"
+GOROOT_OUT="$WORK/go"
 find "$GOROOT_OUT/pkg/tool/linux_amd64" -type f ! -name compile ! -name link ! -name asm -delete
 rm -rf "$GOROOT_OUT/bin/gofmt" "$GOROOT_OUT/api" "$GOROOT_OUT/doc" "$GOROOT_OUT/test" "$GOROOT_OUT/misc" "$GOROOT_OUT/lib" "$GOROOT_OUT/src/cmd"
 find "$GOROOT_OUT/src" \( -name '*_test.go' -o -name testdata \) -prune -exec rm -rf {} +
-du -sh toolchain
+tar -czf cmd/server/toolchain.tar.gz -C "$WORK" go
+du -h cmd/server/toolchain.tar.gz
+
+go build -tags vercel -trimpath -ldflags="-s -w" -o "${VERCEL_OUTPUT_FILE:-bin/server}" ./cmd/server
+du -h "${VERCEL_OUTPUT_FILE:-bin/server}"

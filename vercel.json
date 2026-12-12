@@ -2,14 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "go",
   "fluid": false,
-  "buildCommand": "./script/build-vercel.sh",
-  "env": {
-    "GO_BIN": "toolchain/go/bin/go"
-  },
-  "functions": {
-    "cmd/server/main.go": {
-      "maxDuration": 35,
-      "includeFiles": "toolchain/**"
-    }
-  }
+  "buildCommand": "./script/build-vercel.sh"
 }
