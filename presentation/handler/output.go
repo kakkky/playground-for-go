@@ -8,7 +8,6 @@ import (
 
 	"github.com/kakkky/playground-for-go-with-golinux/domain"
 	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
 )
 
 // Runtime messages match the official Go Playground's output
@@ -28,8 +27,6 @@ func outputFromError(ctx context.Context, err error) partials.OutputViewModel {
 		return partials.OutputViewModel{Stderr: "timeout running program"}
 	case errors.Is(err, domain.ErrOutputLimit):
 		return partials.OutputViewModel{Stderr: "program output too large"}
-	case errors.Is(err, usecase.ErrTooManyRuns):
-		return partials.OutputViewModel{Stderr: "server is busy, please try again later"}
 	case errors.Is(err, context.Canceled):
 		// It was merely cut off by server shutdown or request cancellation, so don't log it as a failure
 		return partials.OutputViewModel{Stderr: "program canceled"}

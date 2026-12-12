@@ -2,7 +2,6 @@ package usecase
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/kakkky/scope"
@@ -12,16 +11,13 @@ import (
 
 const runTimeout = 30 * time.Second
 
-var ErrTooManyRuns = errors.New("too many programs running")
-
 type RunUsecase struct {
 	compiler domain.Compiler
 	sandbox  domain.Sandbox
-	runSlots chan struct{}
 }
 
 func (us *UseCase) NewRunUsecase() *RunUsecase {
-	return &RunUsecase{compiler: us.compiler, sandbox: us.sandbox, runSlots: us.runSlots}
+	return &RunUsecase{compiler: us.compiler, sandbox: us.sandbox}
 }
 
 type RunUsecaseInput struct {
@@ -38,14 +34,6 @@ func (us *RunUsecase) Exec(ctx context.Context, input RunUsecaseInput) (RunUseca
 	src, err := domain.NewSource(input.Code)
 	if err != nil {
 		return RunUsecaseOutput{}, err
-	}
-
-	// Waiting only piles up function execution time, so reject immediately when no slot is free
-	select {
-	case us.runSlots <- struct{}{}:
-		defer func() { <-us.runSlots }()
-	default:
-		return RunUsecaseOutput{}, ErrTooManyRuns
 	}
 
 	var future scope.Future[RunUsecaseOutput]

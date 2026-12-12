@@ -119,16 +119,3 @@ func TestRunUsecase_Exec(t *testing.T) {
 		})
 	}
 }
-
-func TestRunUsecase_Exec_TooManyRuns(t *testing.T) {
-	t.Parallel()
-	ctrl := gomock.NewController(t)
-	uc := NewUseCase(mock.NewMockCompiler(ctrl), mock.NewMockSandbox(ctrl))
-	for range cap(uc.runSlots) {
-		uc.runSlots <- struct{}{}
-	}
-
-	_, err := uc.NewRunUsecase().Exec(t.Context(), RunUsecaseInput{Code: "package main\n\nfunc main() {}\n"})
-
-	assert.ErrorIs(t, err, ErrTooManyRuns)
-}
