@@ -8,12 +8,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kakkky/playground-for-go-with-golinux/adapter/compiler"
-	"github.com/kakkky/playground-for-go-with-golinux/adapter/sandbox"
-	"github.com/kakkky/playground-for-go-with-golinux/config"
-	"github.com/kakkky/playground-for-go-with-golinux/driver/httpserver"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/handler"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/adapter/compiler"
+	"github.com/kakkky/playground-for-go/adapter/sandbox"
+	"github.com/kakkky/playground-for-go/config"
+	"github.com/kakkky/playground-for-go/driver/httpserver"
+	"github.com/kakkky/playground-for-go/presentation/handler"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 func main() {

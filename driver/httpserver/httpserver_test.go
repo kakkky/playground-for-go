@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kakkky/playground-for-go-with-golinux/driver/httpserver"
+	"github.com/kakkky/playground-for-go/driver/httpserver"
 )
 
 func TestServer_Run(t *testing.T) {

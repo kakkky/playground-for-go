@@ -10,7 +10,7 @@ import (
 
 	linux "github.com/goccy/go-linux"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
+	"github.com/kakkky/playground-for-go/domain"
 )
 
 const (

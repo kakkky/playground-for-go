@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
+	"github.com/kakkky/playground-for-go/domain"
 )
 
 func TestFormatUsecase_Exec(t *testing.T) {

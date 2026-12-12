@@ -1,6 +1,6 @@
 package usecase
 
-import "github.com/kakkky/playground-for-go-with-golinux/domain"
+import "github.com/kakkky/playground-for-go/domain"
 
 type UseCase struct {
 	compiler domain.Compiler

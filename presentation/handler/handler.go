@@ -3,8 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/kakkky/playground-for-go-with-golinux/assets"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/assets"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 type Handler struct {

@@ -12,9 +12,9 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"github.com/kakkky/hotwire-go/turbo"
 
-	"github.com/kakkky/playground-for-go-with-golinux/assets/js"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/layout"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
+	"github.com/kakkky/playground-for-go/assets/js"
+	"github.com/kakkky/playground-for-go/presentation/view/layout"
+	"github.com/kakkky/playground-for-go/presentation/view/partials"
 )
 
 type IndexViewModel struct {

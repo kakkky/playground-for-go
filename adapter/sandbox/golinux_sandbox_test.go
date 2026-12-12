@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kakkky/playground-for-go-with-golinux/adapter/sandbox"
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
+	"github.com/kakkky/playground-for-go/adapter/sandbox"
+	"github.com/kakkky/playground-for-go/domain"
 )
 
 func buildGuestExe(t *testing.T, code string) domain.Executable {

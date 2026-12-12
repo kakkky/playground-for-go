@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
+	"github.com/kakkky/playground-for-go/domain"
 )
 
 type GoCompiler struct {

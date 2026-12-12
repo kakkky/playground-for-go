@@ -11,8 +11,8 @@ import (
 
 	"github.com/kakkky/scope"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
-	"github.com/kakkky/playground-for-go-with-golinux/pkg/testhelper/mock"
+	"github.com/kakkky/playground-for-go/domain"
+	"github.com/kakkky/playground-for-go/pkg/testhelper/mock"
 )
 
 func TestRunUsecase_Exec(t *testing.T) {

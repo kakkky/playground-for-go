@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
+	"github.com/kakkky/playground-for-go/domain"
+	"github.com/kakkky/playground-for-go/presentation/view/partials"
 )
 
 // Runtime messages match the official Go Playground's output

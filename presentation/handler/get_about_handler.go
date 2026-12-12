@@ -5,9 +5,9 @@ import (
 
 	"github.com/kakkky/hotwire-go/turbo"
 
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/pages"
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
-	"github.com/kakkky/playground-for-go-with-golinux/usecase"
+	"github.com/kakkky/playground-for-go/presentation/view/pages"
+	"github.com/kakkky/playground-for-go/presentation/view/partials"
+	"github.com/kakkky/playground-for-go/usecase"
 )
 
 type GetAboutHandler struct {

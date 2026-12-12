@@ -3,7 +3,7 @@ package usecase
 import (
 	"context"
 
-	"github.com/kakkky/playground-for-go-with-golinux/domain"
+	"github.com/kakkky/playground-for-go/domain"
 )
 
 type GetPlaygroundUsecase struct {

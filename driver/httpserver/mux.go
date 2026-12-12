@@ -3,7 +3,7 @@ package httpserver
 import (
 	"net/http"
 
-	"github.com/kakkky/playground-for-go-with-golinux/presentation/handler"
+	"github.com/kakkky/playground-for-go/presentation/handler"
 )
 
 // script-src is not restricted: hotwire-go emits the importmap and Stimulus bootstrap as inline <script>

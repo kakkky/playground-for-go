@@ -13,7 +13,7 @@ import (
 	context "context"
 	reflect "reflect"
 
-	domain "github.com/kakkky/playground-for-go-with-golinux/domain"
+	domain "github.com/kakkky/playground-for-go/domain"
 	gomock "go.uber.org/mock/gomock"
 )
 
