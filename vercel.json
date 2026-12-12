@@ -3,6 +3,9 @@
   "framework": "go",
   "fluid": false,
   "buildCommand": "./script/build-vercel.sh",
+  "env": {
+    "GO_BIN": "toolchain/go/bin/go"
+  },
   "functions": {
     "cmd/server/main.go": {
       "architecture": "arm64",
