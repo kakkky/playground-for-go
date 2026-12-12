@@ -81,7 +81,12 @@ func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain
 	case err != nil:
 		return domain.RunResult{}, err
 	}
-	return domain.RunResult{Stdout: res.Stdout, Stderr: res.Stderr, ExitCode: res.ExitCode}, nil
+	exitCode := res.ExitCode
+	if res.Signal != 0 {
+		// The official Go Playground passes the -1 of a signal-killed program to os.Exit, which Linux truncates to 255
+		exitCode = 255
+	}
+	return domain.RunResult{Stdout: res.Stdout, Stderr: res.Stderr, ExitCode: exitCode}, nil
 }
 
 type guestFile struct {

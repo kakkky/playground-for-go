@@ -88,6 +88,13 @@ func main() { fmt.Println(os.WriteFile("/proc/sysrq-trigger", []byte("c"), 0)) }
 			want: domain.RunResult{Stdout: "open /proc/sysrq-trigger: permission denied\n"},
 		},
 		{
+			name: "success: signal-killed program exits with status 255 like the official Go Playground",
+			code: `package main
+import "syscall"
+func main() { syscall.Kill(syscall.Getpid(), syscall.SIGKILL) }`,
+			want: domain.RunResult{ExitCode: 255},
+		},
+		{
 			name: "error: endless program hits the timeout and keeps the output written until then",
 			code: `package main
 import "fmt"
