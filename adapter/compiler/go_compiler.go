@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"go/parser"
+	"go/token"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -28,6 +30,11 @@ func NewGoCompiler(goBin string) *GoCompiler {
 }
 
 func (c *GoCompiler) Compile(ctx context.Context, src domain.Source) (domain.Executable, error) {
+	// go build turns any other package into an archive, not an executable; the official Go Playground rejects it with this message
+	if f, err := parser.ParseFile(token.NewFileSet(), "prog.go", src.String(), parser.PackageClauseOnly); err == nil && f.Name.Name != "main" {
+		return nil, &domain.CompileError{Output: "package name must be main"}
+	}
+
 	dir, err := os.MkdirTemp("", "goplay-build-")
 	if err != nil {
 		return nil, err
@@ -56,16 +63,23 @@ func (c *GoCompiler) Compile(ctx context.Context, src domain.Source) (domain.Exe
 	var output bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &output, &output
 	if err := cmd.Run(); err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
+		if ctxErr := ctx.Err(); errors.Is(ctxErr, context.DeadlineExceeded) {
+			return nil, &domain.CompileError{Output: "timeout running go build\n" + removeBanner(output.String())}
+		} else if ctxErr != nil {
 			return nil, ctxErr
 		}
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
-			return nil, &domain.CompileError{Output: output.String()}
+			return nil, &domain.CompileError{Output: removeBanner(output.String())}
 		}
 		return nil, err
 	}
 	return os.ReadFile(filepath.Join(dir, "prog"))
+}
+
+// go build, given a file name, heads compile errors with "# command-line-arguments"; the official Go Playground strips it
+func removeBanner(output string) string {
+	return strings.Replace(output, "# command-line-arguments\n", "", 1)
 }
 
 func (c *GoCompiler) Version(ctx context.Context) (string, error) {

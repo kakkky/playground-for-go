@@ -2,11 +2,13 @@ package compiler_test
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -29,6 +31,7 @@ func TestGoCompiler_Compile(t *testing.T) {
 		goBin          string
 		code           string
 		wantCompileErr []string
+		timeout        time.Duration
 	}{
 		{
 			name:  "success: builds a linux/arm64 ELF executable",
@@ -52,6 +55,19 @@ func TestGoCompiler_Compile(t *testing.T) {
 			code:           "package main\n\nimport _ \"github.com/example/nope\"\n\nfunc main() {}\n",
 			wantCompileErr: []string{"github.com/example/nope"},
 		},
+		{
+			name:           "error: build cut off by the deadline is reported like the official Go Playground",
+			goBin:          "go",
+			code:           "package main\n\nfunc main() {}\n",
+			timeout:        time.Nanosecond,
+			wantCompileErr: []string{"timeout running go build"},
+		},
+		{
+			name:           "error: non-main package is rejected",
+			goBin:          "go",
+			code:           "package foo\n\nfunc F() {}\n",
+			wantCompileErr: []string{"package name must be main"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -59,13 +75,20 @@ func TestGoCompiler_Compile(t *testing.T) {
 			src, err := domain.NewSource(tt.code)
 			require.NoError(t, err)
 
-			got, err := compiler.NewGoCompiler(tt.goBin).Compile(t.Context(), src)
+			ctx := t.Context()
+			if tt.timeout > 0 {
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithTimeout(ctx, tt.timeout)
+				defer cancel()
+			}
+			got, err := compiler.NewGoCompiler(tt.goBin).Compile(ctx, src)
 			if tt.wantCompileErr != nil {
 				var ce *domain.CompileError
 				require.ErrorAs(t, err, &ce)
 				for _, w := range tt.wantCompileErr {
 					assert.Contains(t, ce.Output, w)
 				}
+				assert.NotContains(t, ce.Output, "# command-line-arguments")
 				return
 			}
 			require.NoError(t, err)
