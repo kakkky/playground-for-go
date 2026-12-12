@@ -31,8 +31,8 @@ GOROOT_OUT="$WORK/go"
 find "$GOROOT_OUT/pkg/tool/linux_amd64" -type f ! -name compile ! -name link ! -name asm -delete
 rm -rf "$GOROOT_OUT/bin/gofmt" "$GOROOT_OUT/api" "$GOROOT_OUT/doc" "$GOROOT_OUT/test" "$GOROOT_OUT/misc" "$GOROOT_OUT/lib" "$GOROOT_OUT/src/cmd"
 find "$GOROOT_OUT/src" \( -name '*_test.go' -o -name testdata \) -prune -exec rm -rf {} +
-tar -czf cmd/server/toolchain.tar.gz -C "$WORK" go
-du -h cmd/server/toolchain.tar.gz
+tar -czf driver/toolchain/toolchain.tar.gz -C "$WORK" go
+du -h driver/toolchain/toolchain.tar.gz
 
 go build -tags vercel -trimpath -ldflags="-s -w" -o "${VERCEL_OUTPUT_FILE:-bin/server}" ./cmd/server
 du -h "${VERCEL_OUTPUT_FILE:-bin/server}"

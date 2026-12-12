@@ -1,6 +1,6 @@
 //go:build vercel
 
-package main
+package toolchain
 
 import (
 	"archive/tar"
@@ -19,7 +19,8 @@ import (
 //go:embed toolchain.tar.gz
 var toolchainTarGz []byte
 
-func resolveGoBin(string) (string, error) {
+// Install ignores the configured go command and returns the one extracted from the embedded toolchain
+func (i *Installer) Install() (string, error) {
 	dir := filepath.Join(os.TempDir(), "toolchain")
 	if err := os.RemoveAll(dir); err != nil {
 		return "", err
