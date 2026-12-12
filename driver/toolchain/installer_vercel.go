@@ -28,8 +28,8 @@ func (i *Installer) Install() (string, error) {
 	if err := extractTarGz(toolchainTarGz, dir); err != nil {
 		return "", fmt.Errorf("extract toolchain: %w", err)
 	}
-	// go can't derive a build cache from HOME in the function environment, so give it a writable one
-	if err := os.Setenv("GOCACHE", filepath.Join(os.TempDir(), "gocache")); err != nil {
+	// The tarball carries a standard library cache prebuilt by script/build-vercel.sh; go can't derive a cache from HOME in the function environment anyway
+	if err := os.Setenv("GOCACHE", filepath.Join(dir, "gocache")); err != nil {
 		return "", err
 	}
 	return filepath.Join(dir, "go", "bin", "go"), nil

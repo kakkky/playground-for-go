@@ -31,7 +31,16 @@ GOROOT_OUT="$WORK/go"
 find "$GOROOT_OUT/pkg/tool/linux_amd64" -type f ! -name compile ! -name link ! -name asm -delete
 rm -rf "$GOROOT_OUT/bin/gofmt" "$GOROOT_OUT/api" "$GOROOT_OUT/doc" "$GOROOT_OUT/test" "$GOROOT_OUT/misc" "$GOROOT_OUT/lib" "$GOROOT_OUT/src/cmd"
 find "$GOROOT_OUT/src" \( -name '*_test.go' -o -name testdata \) -prune -exec rm -rf {} +
-tar -czf driver/toolchain/toolchain.tar.gz -C "$WORK" go
+
+# Without a prebuilt cache, the first build on every new function instance recompiles the standard library for linux/arm64
+# The env must match what adapter/compiler sets, or the cache entries won't hit
+if [ "$(uname -s)/$(uname -m)" = Linux/x86_64 ]; then
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOCACHE="$WORK/gocache" "$GOROOT_OUT/bin/go" build std
+else
+	echo "skipping the prebuilt build cache: the linux/amd64 toolchain can't run on $(uname -s)/$(uname -m)" >&2
+	mkdir -p "$WORK/gocache"
+fi
+tar -czf driver/toolchain/toolchain.tar.gz -C "$WORK" go gocache
 du -h driver/toolchain/toolchain.tar.gz
 
 go build -tags vercel -trimpath -ldflags="-s -w" -o "${VERCEL_OUTPUT_FILE:-bin/server}" ./cmd/server
