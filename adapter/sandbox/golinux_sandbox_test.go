@@ -67,6 +67,34 @@ func main() { if _, err := net.Dial("tcp", "1.1.1.1:80"); err != nil { os.Exit(9
 			want: domain.RunResult{ExitCode: 9},
 		},
 		{
+			name: "success: runs as an unprivileged user",
+			code: `package main
+import ("fmt"; "os")
+func main() { fmt.Println(os.Getuid(), os.Getgid()); fmt.Println(os.WriteFile("/etc/x", nil, 0o644)); fmt.Println(os.WriteFile("/tmp/x", nil, 0o644)) }`,
+			want: domain.RunResult{Stdout: "65534 65534\nopen /etc/x: permission denied\n<nil>\n"},
+		},
+		{
+			name: "success: reboot is not permitted",
+			code: `package main
+import ("fmt"; "syscall")
+func main() { fmt.Println(syscall.Reboot(syscall.LINUX_REBOOT_CMD_RESTART)) }`,
+			want: domain.RunResult{Stdout: "operation not permitted\n"},
+		},
+		{
+			name: "success: sysrq cannot crash the kernel",
+			code: `package main
+import ("fmt"; "os")
+func main() { fmt.Println(os.WriteFile("/proc/sysrq-trigger", []byte("c"), 0)) }`,
+			want: domain.RunResult{Stdout: "open /proc/sysrq-trigger: permission denied\n"},
+		},
+		{
+			name: "success: signal-killed program exits with status 255 like the official Go Playground",
+			code: `package main
+import "syscall"
+func main() { syscall.Kill(syscall.Getpid(), syscall.SIGKILL) }`,
+			want: domain.RunResult{ExitCode: 255},
+		},
+		{
 			name: "error: endless program hits the timeout and keeps the output written until then",
 			code: `package main
 import "fmt"

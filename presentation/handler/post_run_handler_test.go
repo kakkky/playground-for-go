@@ -94,14 +94,32 @@ func TestPostRunHandler(t *testing.T) {
 			},
 		},
 		{
+			name: "error: shows the output written before the machine stopped",
+			code: code,
+			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
+				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
+				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{Stdout: "before\n"}, domain.ErrMachineStopped)
+			},
+			wantBody:    []string{`<span class="stdout">before` + "\n</span>", "Program exited: the machine stopped."},
+			notWantBody: []string{"Error communicating with remote server."},
+		},
+		{
+			name: "error: shows oversized executable as a build failure",
+			code: code,
+			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
+				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(nil, domain.ErrExecutableTooLarge)
+			},
+			wantBody:    []string{"executable is too large (max 32 MiB)", "Go build failed."},
+			notWantBody: []string{"Error communicating with remote server."},
+		},
+		{
 			name: "error: shows output limit",
 			code: code,
 			mock: func(c *mock.MockCompiler, s *mock.MockSandbox) {
 				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, domain.ErrOutputLimit)
 			},
-			wantBody:    []string{"Output too large"},
-			notWantBody: []string{"Go build failed."},
+			wantBody: []string{"Output too large", "Go build failed."},
 		},
 		{
 			name: "error: shows cancellation",
@@ -111,7 +129,7 @@ func TestPostRunHandler(t *testing.T) {
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, context.Canceled)
 			},
 			wantBody:    []string{"program canceled"},
-			notWantBody: []string{"internal error"},
+			notWantBody: []string{"Error communicating with remote server."},
 		},
 		{
 			name:          "error: still responds when the request is canceled during the run",
@@ -131,7 +149,7 @@ func TestPostRunHandler(t *testing.T) {
 				c.EXPECT().Compile(gomock.Any(), gomock.Any()).Return(exe, nil)
 				s.EXPECT().Run(gomock.Any(), exe).Return(domain.RunResult{}, errors.New("secret detail"))
 			},
-			wantBody:    []string{"internal error"},
+			wantBody:    []string{"Error communicating with remote server.", "Program exited."},
 			notWantBody: []string{"secret detail"},
 		},
 	}

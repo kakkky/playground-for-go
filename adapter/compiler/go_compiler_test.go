@@ -2,11 +2,14 @@ package compiler_test
 
 import (
 	"bytes"
+	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -29,6 +32,9 @@ func TestGoCompiler_Compile(t *testing.T) {
 		goBin          string
 		code           string
 		wantCompileErr []string
+		wantErr        error
+		linuxOnly      bool
+		timeout        time.Duration
 	}{
 		{
 			name:  "success: builds a linux/arm64 ELF executable",
@@ -52,20 +58,61 @@ func TestGoCompiler_Compile(t *testing.T) {
 			code:           "package main\n\nimport _ \"github.com/example/nope\"\n\nfunc main() {}\n",
 			wantCompileErr: []string{"github.com/example/nope"},
 		},
+		{
+			name:           "error: build cut off by the deadline is reported like the official Go Playground",
+			goBin:          "go",
+			code:           "package main\n\nfunc main() {}\n",
+			timeout:        time.Nanosecond,
+			wantCompileErr: []string{"timeout running go build"},
+		},
+		{
+			name:           "error: non-main package is rejected",
+			goBin:          "go",
+			code:           "package foo\n\nfunc F() {}\n",
+			wantCompileErr: []string{"package name must be main"},
+		},
+		{
+			name:    "error: oversized executable from initialized data is rejected",
+			goBin:   "go",
+			code:    fmt.Sprintf("package main\n\nvar a = [%d]byte{1}\n\nfunc main() { println(a[0]) }\n", domain.MaxExecutableBytes),
+			wantErr: domain.ErrExecutableTooLarge,
+		},
+		{
+			name:           "error: build exceeding the memory cap fails before linking it whole",
+			goBin:          "go",
+			code:           "package main\n\nvar a = [1 << 30]byte{1}\n\nfunc main() { println(a[0]) }\n",
+			wantCompileErr: []string{"cannot allocate memory"},
+			// The cap is only applied on linux, where the server runs
+			linuxOnly: true,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
+			if tt.linuxOnly && runtime.GOOS != "linux" {
+				t.Skip("the memory cap is linux only")
+			}
 			src, err := domain.NewSource(tt.code)
 			require.NoError(t, err)
 
-			got, err := compiler.NewGoCompiler(tt.goBin).Compile(t.Context(), src)
+			ctx := t.Context()
+			if tt.timeout > 0 {
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithTimeout(ctx, tt.timeout)
+				defer cancel()
+			}
+			got, err := compiler.NewGoCompiler(tt.goBin).Compile(ctx, src)
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, err, tt.wantErr)
+				return
+			}
 			if tt.wantCompileErr != nil {
 				var ce *domain.CompileError
 				require.ErrorAs(t, err, &ce)
 				for _, w := range tt.wantCompileErr {
 					assert.Contains(t, ce.Output, w)
 				}
+				assert.NotContains(t, ce.Output, "# command-line-arguments")
 				return
 			}
 			require.NoError(t, err)

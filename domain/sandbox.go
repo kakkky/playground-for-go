@@ -10,6 +10,8 @@ import (
 var (
 	ErrRunTimeout  = errors.New("timeout running program")
 	ErrOutputLimit = errors.New("program output too large")
+	// The program brought the whole guest machine down, e.g. through a kernel panic
+	ErrMachineStopped = errors.New("machine stopped")
 )
 
 type RunResult struct {
