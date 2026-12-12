@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "go",
+  "fluid": false,
   "buildCommand": "./script/build-vercel.sh",
   "functions": {
     "cmd/server/main.go": {
