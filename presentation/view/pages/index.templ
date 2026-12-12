@@ -1,0 +1,54 @@
+package pages
+
+import (
+	"github.com/kakkky/hotwire-go/turbo"
+
+	"github.com/kakkky/playground-for-go-with-golinux/assets/js"
+	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/layout"
+	"github.com/kakkky/playground-for-go-with-golinux/presentation/view/partials"
+)
+
+type IndexViewModel struct {
+	Code      string
+	GoVersion string
+	ShowAbout bool
+}
+
+templ Index(vm IndexViewModel) {
+	@layout.Base("Playground for Go with go-linux", []string{js.PlaygroundController.Path}) {
+		<form
+			class="playground"
+			action="/run"
+			method="post"
+			data-controller={ js.PlaygroundController.Name }
+			data-action="turbo:submit-start->playground#waiting"
+		>
+			<div class="playground-header">
+				<h1>Playground for Go <span class="subtitle">with go-linux</span></h1>
+				<div class="controls">
+					if vm.GoVersion != "" {
+						<span class="version" title="The Go toolchain that builds your program">{ vm.GoVersion }</span>
+					}
+					<button type="submit" class="btn btn-primary" formaction="/run" title="Shift + Enter">Run</button>
+					<button type="submit" class="btn" formaction="/fmt">Format</button>
+					<button type="button" class="btn" data-action="playground#toggleAbout">About</button>
+				</div>
+			</div>
+			<div class="workspace">
+				<div class="editor">
+					<div class="gutter" data-playground-target="gutter" aria-hidden="true"></div>
+					@partials.Editor(vm.Code)
+				</div>
+				<div id={ partials.OutputID } class="output" data-playground-target="output"></div>
+				// Turbo fetches the content when first opened; when /about is opened directly, the content is included from the start
+				if vm.ShowAbout {
+					@turbo.Frame(partials.AboutID, turbo.Attrs{{Key: "class", Value: "about-overlay"}, {Key: "data-playground-target", Value: "about"}}) {
+						@partials.About(vm.GoVersion)
+					}
+				} else {
+					@turbo.Frame(partials.AboutID, turbo.AttrSrc("/about"), turbo.AttrLoadingLazy(), turbo.Attrs{{Key: "class", Value: "about-overlay"}, {Key: "data-playground-target", Value: "about"}, {Key: "hidden", Value: true}})
+				}
+			</div>
+		</form>
+	}
+}

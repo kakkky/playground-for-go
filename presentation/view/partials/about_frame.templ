@@ -1,0 +1,11 @@
+package partials
+
+import "github.com/kakkky/hotwire-go/turbo"
+
+const AboutID = "about"
+
+templ AboutFrame(goVersion string) {
+	@turbo.Frame(AboutID) {
+		@About(goVersion)
+	}
+}

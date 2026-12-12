@@ -1,0 +1,25 @@
+package partials
+
+import "github.com/kakkky/hotwire-go/turbo"
+
+const EditorID = "code"
+
+templ Editor(code string) {
+	// The HTML parser drops one newline right after <textarea>, so add one to keep leading blank lines in the code
+	<textarea
+		id={ EditorID }
+		name="code"
+		class="code"
+		spellcheck="false"
+		autocomplete="off"
+		autocapitalize="off"
+		data-playground-target="code"
+		data-action="keydown->playground#keydown input->playground#refreshGutter scroll->playground#syncScroll"
+	>{ "\n" + code }</textarea>
+}
+
+templ EditorStreamReplace(code string) {
+	@turbo.StreamReplace(EditorID) {
+		@Editor(code)
+	}
+}

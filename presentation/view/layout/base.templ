@@ -1,0 +1,25 @@
+package layout
+
+import "github.com/kakkky/hotwire-go/stimulus"
+import "github.com/kakkky/hotwire-go/turbo"
+
+templ Base(title string, controllers []string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href="/assets/style.css"/>
+			// Some older browsers ignore an import map that appears after module loading starts, so emit the import map before Turbo's module
+			@stimulus.ScriptLoad(controllers...)
+			@turbo.ScriptImport()
+		</head>
+		<body>
+			<header class="site-header">
+				<a href="/" class="brand">Playground for Go <span class="brand-sub">with go-linux</span></a>
+			</header>
+			{ children... }
+		</body>
+	</html>
+}
