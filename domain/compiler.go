@@ -2,7 +2,7 @@ package domain
 
 import "context"
 
-//go:generate mockgen -source=$GOFILE -destination=../pkg/testhelper/mock/mock_compiler.go -package=mock
+//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=$GOFILE -destination=../pkg/testhelper/mock/mock_compiler.go -package=mock
 
 type Executable []byte
 
