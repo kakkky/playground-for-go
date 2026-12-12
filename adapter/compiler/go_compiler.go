@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,7 +32,11 @@ func (c *GoCompiler) Compile(ctx context.Context, src domain.Source) (domain.Exe
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(dir)
+	defer func() {
+		if err := os.RemoveAll(dir); err != nil {
+			slog.WarnContext(ctx, "failed to remove build dir", "dir", dir, "error", err)
+		}
+	}()
 
 	if err := os.WriteFile(filepath.Join(dir, "prog.go"), []byte(src.String()), 0o600); err != nil {
 		return nil, err

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	linux "github.com/goccy/go-linux"
@@ -44,7 +45,11 @@ func (s *GoLinuxSandbox) Run(ctx context.Context, exe domain.Executable) (domain
 	if err != nil {
 		return domain.RunResult{}, err
 	}
-	defer vm.Close()
+	defer func() {
+		if err := vm.Close(); err != nil {
+			slog.WarnContext(ctx, "failed to close vm", "error", err)
+		}
+	}()
 
 	archive, err := tarExecutable(exe)
 	if err != nil {
