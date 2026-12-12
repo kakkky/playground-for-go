@@ -4,6 +4,8 @@ A web playground that compiles a Go program and runs it on a real Linux kernel e
 
 This project is not affiliated with the Go project or Google.
 
+![Screenshot](docs/screenshot.png)
+
 ## Development
 
 ```sh
